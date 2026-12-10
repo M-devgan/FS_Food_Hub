@@ -1,8 +1,10 @@
+import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import reviewRoutes from "./routes/reviewRoutes.js";
 import ingredientRoutes from "./routes/ingredientRoutes.js";
 import recipeRoutes from "./routes/recipeRoutes.js";
+import { clerkMiddleware } from "@clerk/express";
 
 const app = express();
 const PORT = 3000;
@@ -28,6 +30,8 @@ app.use(cors(corsOptions));
 
 // Parse JSON requests
 app.use(express.json());
+
+app.use(clerkMiddleware());
 
 // Reviews API routes
 app.use("/api/reviews", reviewRoutes);
