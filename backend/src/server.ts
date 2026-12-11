@@ -4,6 +4,8 @@ import cors from "cors";
 import reviewRoutes from "./routes/reviewRoutes.js";
 import ingredientRoutes from "./routes/ingredientRoutes.js";
 import recipeRoutes from "./routes/recipeRoutes.js";
+import userRoutes from "./routes/userRoutes.js";
+import favoriteIngredientRoutes from "./routes/favoriteIngredientRoutes.js";
 import { clerkMiddleware } from "@clerk/express";
 
 const app = express();
@@ -31,15 +33,28 @@ app.use(cors(corsOptions));
 // Parse JSON requests
 app.use(express.json());
 
-app.use(clerkMiddleware());
+// Clerk authentication middleware
+app.use(
+  clerkMiddleware({
+    publishableKey: process.env.CLERK_PUBLISHABLE_KEY,
+    secretKey: process.env.CLERK_SECRET_KEY,
+  })
+);
 
 // Reviews API routes
 app.use("/api/reviews", reviewRoutes);
-// Recipes routes
+
+// Recipes API routes
 app.use("/api/recipes", recipeRoutes);
 
-// Ingredients routes
+// Ingredients API routes
 app.use("/api/ingredients", ingredientRoutes);
+
+// User management API routes
+app.use("/api/users", userRoutes);
+
+// Favorite Ingredients API routes
+app.use("/api/favorite-ingredients", favoriteIngredientRoutes);
 
 // Test route
 app.get("/", (_req, res) => {
