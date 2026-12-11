@@ -408,3 +408,24 @@ footer p {
     grid-template-columns: 1fr;
   }
 }
+
+/* Clerk Authentication Navigation Buttons */
+
+nav .nav-button {
+  background: transparent;
+  color: white;
+  text-decoration: none;
+  padding: 11px 25px;
+  border-radius: 30px;
+  font-size: 15px;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+nav .nav-button:hover {
+  background-color: white;
+  color: #6d213c;
+  transform: translateY(-2px);
+}

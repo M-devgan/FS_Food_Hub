@@ -9,15 +9,15 @@
     "start": "node dist/server.js"
   },
   "dependencies": {
+    "@clerk/express": "^2.1.106",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.1.0",
+    "joi": "^18.3.2",
     "pg": "^8.22.0",
     "zod": "^4.6.7"
-    "joi": "^18.3.2",
-    "pg": "^8.22.0"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",
