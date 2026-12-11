@@ -3,6 +3,7 @@ import RecipeList from './components/recipelist/recipelist'
 import IngredientsList from './components/ingredients/ingredients'
 import Reviews from './components/reviews/reviews'
 import { BrowserRouter, Routes, Route, Navigate, NavLink } from 'react-router-dom'
+import { Show, SignInButton, SignUpButton, UserButton } from '@clerk/react'
 
 function App() {
   return (
@@ -15,6 +16,24 @@ function App() {
           <NavLink to="/recipes">Recipes</NavLink>
           <NavLink to="/ingredients">Ingredients</NavLink>
           <NavLink to="/reviews">Reviews</NavLink>
+
+          <Show when="signed-out">
+            <SignInButton mode="modal">
+              <button type="button" className="nav-button">
+                Sign In
+              </button>
+            </SignInButton>
+
+            <SignUpButton mode="modal">
+              <button type="button" className="nav-button">
+                Sign Up
+              </button>
+            </SignUpButton>
+          </Show>
+
+          <Show when="signed-in">
+            <UserButton />
+          </Show>
         </nav>
       </header>
 
