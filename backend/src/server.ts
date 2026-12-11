@@ -5,6 +5,7 @@ import reviewRoutes from "./routes/reviewRoutes.js";
 import ingredientRoutes from "./routes/ingredientRoutes.js";
 import recipeRoutes from "./routes/recipeRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
+import favoriteIngredientRoutes from "./routes/favoriteIngredientRoutes.js";
 import { clerkMiddleware } from "@clerk/express";
 
 const app = express();
@@ -51,6 +52,9 @@ app.use("/api/ingredients", ingredientRoutes);
 
 // User management API routes
 app.use("/api/users", userRoutes);
+
+// Favorite Ingredients API routes
+app.use("/api/favorite-ingredients", favoriteIngredientRoutes);
 
 // Test route
 app.get("/", (_req, res) => {
