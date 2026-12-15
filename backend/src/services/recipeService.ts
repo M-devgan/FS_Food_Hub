@@ -10,12 +10,22 @@ type RecipeWithIngredients = RecipeRecord & {
 
 export const recipeService = {
   // Get all recipes
-  async getAllRecipes() {
-    const recipes: RecipeWithIngredients[] = await prisma.recipe.findMany({
-      include: {
-        recipeIngredients: true,
-      },
-    });
+  async getAllRecipes(clerkUserId: string | null) {
+  const recipes: RecipeWithIngredients[] = await prisma.recipe.findMany({
+    where: clerkUserId
+      ? {
+          OR: [
+            { clerkUserId },
+            { clerkUserId: null },
+          ],
+        }
+      : {
+          clerkUserId: null,
+        },
+    include: {
+      recipeIngredients: true,
+    },
+  });
 
     return recipes.map((recipe) => ({
       id: recipe.id,
@@ -31,12 +41,14 @@ export const recipeService = {
   async createRecipe(
     name: string,
     description: string,
+    clerkUserId: string,
     ingredients: number[] = []
   ) {
     const recipe: RecipeWithIngredients = await prisma.recipe.create({
       data: {
         name,
         description,
+        clerkUserId,
         recipeIngredients: {
           create: ingredients.map((ingredientId) => ({
             ingredient: {
@@ -64,10 +76,14 @@ export const recipeService = {
 async updateRecipe(
   id: number,
   name: string,
-  description: string
+  description: string,
+  clerkUserId: string
 ) {
   const recipe = await prisma.recipe.update({
-    where: { id },
+    where: {
+      id,
+      clerkUserId,
+    },
     data: {
       name,
       description,
@@ -88,9 +104,12 @@ async updateRecipe(
 },
 
   // Delete a recipe
-async deleteRecipe(id: number) {
-    return prisma.recipe.delete({
-      where: { id },
-    });
+async deleteRecipe(id: number, clerkUserId: string) {
+  return prisma.recipe.delete({
+    where: {
+      id,
+      clerkUserId,
+    },
+  });
   },
 };

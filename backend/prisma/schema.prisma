@@ -28,6 +28,8 @@ model Recipe {
   id                Int                @id @default(autoincrement())
   name              String
   description       String
+  clerkUserId       String?
+
   recipeIngredients RecipeIngredient[]
 }
 
