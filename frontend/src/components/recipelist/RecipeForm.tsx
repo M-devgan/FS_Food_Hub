@@ -1,6 +1,7 @@
 import { recipeRepository } from '../../repositories/recipeRepository'
 import { useFormFields } from '../../hooks/useFormFields'
 import { recipeService } from '../../services/recipeService'
+import { useAuth } from '@clerk/react'
 
 type Recipe = {
   id: number
@@ -23,6 +24,7 @@ type RecipeFormProps = {
  * so the component is easier to maintain and reuse.
  */
 function RecipeForm({ setRecipes }: RecipeFormProps) {
+const { getToken, isSignedIn } = useAuth()
 const {
   value: recipeName,
   setValue: setRecipeName,
@@ -37,6 +39,17 @@ const {
 
   const addRecipe = async (event: React.FormEvent) => {
   event.preventDefault()
+  if (!isSignedIn) {
+    alert('Please sign in to add a recipe.')
+    return
+  }
+
+  const token = await getToken()
+
+  if (!token) {
+    alert('Unable to retrieve your session. Please sign in again.')
+    return
+  }
 
   if (!recipeService.isValidRecipe(recipeName, recipeDescription)) {
     return
@@ -48,7 +61,7 @@ const {
       recipeDescription
     )
 
-    await recipeRepository.create(newRecipe)
+    await recipeRepository.create(newRecipe, token)
 
     const updatedRecipes = await recipeRepository.getAll()
     setRecipes(updatedRecipes)
