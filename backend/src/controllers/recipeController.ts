@@ -1,10 +1,12 @@
 import type { Request, Response } from "express";
+import { getAuth } from "@clerk/express";
 import { recipeService } from "../services/recipeService.js";
 
 // GET: Retrieve all recipes
-export const getAllRecipes = async (_req: Request, res: Response) => {
+export const getAllRecipes = async (req: Request, res: Response) => {
   try {
-    const recipes = await recipeService.getAllRecipes();
+    const { userId } = getAuth(req);
+    const recipes = await recipeService.getAllRecipes(userId);
 
     res.status(200).json(recipes);
   } catch (error) {
@@ -16,11 +18,19 @@ export const getAllRecipes = async (_req: Request, res: Response) => {
 // POST: Create a new recipe
 export const createRecipe = async (req: Request, res: Response) => {
   try {
+    const { userId } = getAuth(req);
+
+    if (!userId) {
+      return res.status(401).json({
+        message: "You must be signed in to create a recipe",
+      });
+    }
     const { name, description, ingredients } = req.body;
 
     const recipe = await recipeService.createRecipe(
       name,
       description,
+      userId,
       ingredients
     );
 
@@ -51,11 +61,19 @@ export const updateRecipe = async (req: Request, res: Response) => {
   try {
     const id = Number(req.params.id);
     const { name, description } = req.body;
+    const { userId } = getAuth(req);
+
+    if (!userId) {
+      return res.status(401).json({
+        message: "You must be signed in to update a recipe",
+      });
+    }
 
     const recipe = await recipeService.updateRecipe(
       id,
       name,
-      description
+      description,
+      userId
     );
 
     return res.status(200).json(recipe);
@@ -83,8 +101,15 @@ export const updateRecipe = async (req: Request, res: Response) => {
 export const deleteRecipe = async (req: Request, res: Response) => {
   try {
     const id = Number(req.params.id);
+    const { userId } = getAuth(req);
 
-    await recipeService.deleteRecipe(id);
+    if (!userId) {
+      return res.status(401).json({
+        message: "You must be signed in to delete a recipe",
+      });
+    }
+
+    await recipeService.deleteRecipe(id, userId);
 
     return res.status(200).json({
       message: "Recipe deleted successfully",
