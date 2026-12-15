@@ -150,3 +150,75 @@ This implementation separates responsibilities:
 * **Components:** Display recipes and handle user interactions.
 
 This separation makes the Recipes feature easier to understand, maintain, and reuse.
+
+## 7. Authentication Architecture – Clerk
+
+FoodieHub uses Clerk to manage user authentication in the frontend and backend. Clerk provides the login, registration, and user account management functionality.
+
+### 7.1 Frontend Authentication
+
+**Files:**
+- `frontend/src/main.tsx`
+- `frontend/src/App.tsx`
+
+The frontend uses `@clerk/react` to integrate Clerk authentication into the React application.
+
+In `main.tsx`, the `ClerkProvider` wraps the entire application. It uses the `VITE_CLERK_PUBLISHABLE_KEY` environment variable to initialize Clerk.
+
+In `App.tsx`, the following Clerk components are used:
+
+* `SignInButton`: Allows users to open the sign-in modal.
+* `SignUpButton`: Allows new users to open the registration modal.
+* `Show`: Controls which authentication buttons are displayed based on the user's authentication status.
+* `UserButton`: Displays the account controls for signed-in users.
+
+Signed-out users can see the Sign In and Sign Up buttons, while signed-in users can access their Clerk account controls.
+
+The Recipes, Ingredients, and Reviews pages remain accessible to guest users.
+
+### 7.2 Backend Authentication
+
+**File:** `backend/src/server.ts`
+
+The backend uses the `@clerk/express` package to integrate Clerk authentication with Express.
+
+The `clerkMiddleware()` function is registered in the backend server before the API routes.
+
+This middleware makes Clerk authentication information available to backend requests.
+
+The backend also uses CORS configuration to allow requests from the frontend development origin.
+
+The application currently has API routes for Recipes, Ingredients, and Reviews.
+
+### 7.3 Authentication Request Flow
+
+The authentication process works as follows:
+
+* A user opens the FoodieHub frontend.
+* The React application initializes Clerk through `ClerkProvider`.
+* A signed-out user can select Sign In or Sign Up.
+* Clerk manages the authentication process.
+* Once signed in, the user sees the Clerk UserButton.
+* When the frontend sends requests to the Express backend, the registered Clerk middleware makes authentication information available to the backend.
+
+### 7.4 Current Authentication and Database Limitations
+
+Clerk manages user authentication, while the application database manages application data.
+
+The current Prisma database schema contains the Ingredient, Recipe, Review, and RecipeIngredient models.
+
+At this stage, the database does not contain a User model or fields connecting application records to Clerk user IDs.
+
+The existing API routes also do not perform route-level authentication or associate returned data with the currently logged-in user.
+
+These areas are part of the further user-management and session-management work planned for Sprint 5.
+
+## 8. Relationship Between Recipes and Authentication
+
+The Recipes feature is one of the main features of FoodieHub. It uses React components, services, and repositories to manage recipe information.
+
+Clerk provides application-level authentication, allowing users to register and sign in.
+
+The Recipes page remains accessible to both guest and authenticated users. The existing recipe architecture continues to manage recipe information separately from authentication.
+
+This separation keeps the recipe functionality organized while allowing authentication to be managed through Clerk.
