@@ -1,3 +1,4 @@
+import { useAuth } from '@clerk/react'
 import { useEffect, useState } from 'react'
 import RecipeForm from './RecipeForm'
 import { recipeRepository } from '../../repositories/recipeRepository'
@@ -5,6 +6,7 @@ import { useCookingStats } from '../../hooks/useCookingStats'
 import type { Recipe } from '../../types/Recipe'
 
 function RecipeList() {
+  const { getToken, isSignedIn } = useAuth()
   const [recipes, setRecipes] = useState<Recipe[]>([])
   const [editingRecipeId, setEditingRecipeId] = useState<number | null>(null)
   const [editName, setEditName] = useState('')
@@ -16,7 +18,8 @@ function RecipeList() {
   useEffect(() => {
     const loadRecipes = async () => {
       try {
-        const data = await recipeRepository.getAll()
+        const token = isSignedIn ? await getToken() : undefined
+        const data = await recipeRepository.getAll(token)
         setRecipes(data)
       } catch (error) {
         console.error("Error loading recipes:", error)
@@ -24,12 +27,19 @@ function RecipeList() {
     }
 
     loadRecipes()
-  }, [])
+  }, [getToken, isSignedIn])
 
   // Delete a recipe
   const handleDelete = async (id: number) => {
-    try {
-      await recipeRepository.delete(id)
+  try {
+    const token = await getToken()
+
+    if (!token) {
+      alert("Please sign in again.")
+      return
+    }
+
+    await recipeRepository.delete(id, token)
 
       const updatedRecipes = await recipeRepository.getAll()
       setRecipes(updatedRecipes)
@@ -54,10 +64,17 @@ function RecipeList() {
     }
 
     try {
+      const token = await getToken()
+
+      if (!token) {
+        alert("Please sign in again.")
+        return
+      }
+
       await recipeRepository.update(id, {
         name: editName.trim(),
         description: editDescription.trim(),
-      })
+      }, token)
 
       const updatedRecipes = await recipeRepository.getAll()
       setRecipes(updatedRecipes)
@@ -80,7 +97,7 @@ function RecipeList() {
         </button>
       </div>
 
-      <RecipeForm setRecipes={setRecipes} />
+      {isSignedIn && <RecipeForm setRecipes={setRecipes} />}
 
       <div className="recipe-cards">
         {recipes.map((recipe) => (
@@ -130,19 +147,23 @@ function RecipeList() {
                     View Recipe
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => handleEdit(recipe)}
-                  >
-                    Edit Recipe
-                  </button>
+                  {isSignedIn && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handleEdit(recipe)}
+                      >
+                        Edit Recipe
+                      </button>
 
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(recipe.id)}
-                  >
-                    Remove Recipe
-                  </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(recipe.id)}
+                      >
+                        Remove Recipe
+                      </button>
+                    </>
+                  )}
                 </>
               )}
             </div>
